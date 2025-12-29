@@ -113,6 +113,19 @@ dist
 # FuseBox cache
 .fusebox/
 
+# Caches
+.cache/
+.npm/
+.pnpm-store/
+npm-packages-offline-cache/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.sublime-workspace
+
 # DynamoDB Local files
 .dynamodb/
 
