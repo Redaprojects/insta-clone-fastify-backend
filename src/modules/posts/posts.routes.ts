@@ -1,28 +1,16 @@
-import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { postsService } from "./posts.service.js";
-import { createPostSchema } from "./posts.types.js";
+import type { FastifyInstance, FastifyPluginAsync } from "fastify";
+import { postsService } from "./posts.service";
+import { CreatePostDto } from "./posts.types";
 
-export async function postsRoutes(fastify: FastifyInstance) {
-  // POST /posts - Create a new post
-  fastify.post("/", async (request: FastifyRequest, reply: FastifyReply) => {
+const postsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
+  const service = postsService(fastify);
 
-    // Validate the request body
-    const validation = createPostSchema.safeParse(request.body);
+  fastify.post<{ Body: CreatePostDto }>("/posts", async (request, reply) => {
+    const newPost = await service.create(request.body);
 
-    if (!validation.success) {
-      return reply.status(400).send({ error: validation.error.errors });
-    }
-
-    // Create the post
-    const post = postsService.create(validation.data);
-
-    // Return 201 Created
-    return reply.status(201).send(post);
+    // Return a 201 Created status code with the new post object
+    return reply.code(201).send(newPost);
   });
+};
 
-  // Get all posts
-  fastify.get("/", async (request: FastifyRequest, reply: FastifyReply) => {
-    const posts = postsService.getAll();
-    return reply.send(posts);
-  });
-}
+export { postsRoutes };
