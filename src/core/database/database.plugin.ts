@@ -27,6 +27,32 @@ async function databasePluginHelper(fastify: FastifyInstance) {
   );
 `);
 
+    // --- NEW tagged_posts table & seed  ---
+  db.prepare(`
+    CREATE TABLE IF NOT EXISTS tagged_posts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      img_url TEXT NOT NULL,
+      caption TEXT,
+      user TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+  `).run();
+
+  const taggedSeed = [
+    {
+      img_url: "http://example.com/tagged1.jpg",
+      caption: "Tagged image",
+      user: "webeet_user",
+    },
+  ];
+
+  for (const p of taggedSeed) {
+    db.prepare(
+      `INSERT INTO tagged_posts (img_url, caption, user)
+       VALUES (@img_url, @caption, @user)`
+    ).run(p);
+  }
+
   const transactions = createTransactionHelpers(db);
 
   fastify.decorate("db", db);
